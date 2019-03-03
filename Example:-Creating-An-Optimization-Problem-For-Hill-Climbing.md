@@ -63,3 +63,30 @@ public List<IHillClimbSolution> generateNextSolutions() {
     return list;
 }
 ```
+
+## 2 - Create A Class To Create Random Solutions
+
+Since our solution class is really simple, we just need to create a random number and use it to create a OneVarSolution. One thing we will do is introduce a search range to our optimizer. This will allow the user to specify a range of x values to search over. We introduce this now because random solutions need to be generated so they are contained in this range.
+
+Here is the entire class:
+```java
+public class OneVarSolnGenerator implements IHillClimbSolnGenerator {
+
+    private double minDomain;
+    private double maxDomain;
+    private double stepSize;
+    private Random random;
+
+    public OneVarSolnGenerator(double minDomain, double maxDomain, double stepSize, Random random) {
+        this.minDomain = minDomain;
+        this.maxDomain = maxDomain;
+        this.stepSize = stepSize;
+        this.random = random;
+    }
+
+    @Override
+    public IHillClimbSolution randomSolution() {
+        return new OneVarSolution(this.minDomain + this.random.nextDouble() * (this.maxDomain - this.minDomain), stepSize);
+    }
+}
+```

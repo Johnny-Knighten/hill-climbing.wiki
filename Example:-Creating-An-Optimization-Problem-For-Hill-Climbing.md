@@ -83,7 +83,7 @@ public List<IHillClimbSolution> generateNextSolutions() {
 
 ## 2 - Create A Class To Create Random Solutions
 
-Since our solution class is really simple, we just need to create a random number and use it to create a OneVarSolution. 
+Since our solution class is really simple, we just need to create a random number and use it to create a OneVarSolution. To make the generator consistent with the search range and step size, we will generate numbers that are in units of the step size.
 
 Here is the entire class:
 ```java
@@ -93,17 +93,21 @@ public class OneVarSolnGenerator implements IHillClimbSolnGenerator {
     private double maxDomain;
     private double stepSize;
     private Random random;
+    private int numberOfStepsInSearchRange;
 
     public OneVarSolnGenerator(double minDomain, double maxDomain, double stepSize, Random random) {
         this.minDomain = minDomain;
         this.maxDomain = maxDomain;
         this.stepSize = stepSize;
         this.random = random;
+
+        this.numberOfStepsInSearchRange = (int) Math.floor((maxDomain-minDomain)/stepSize);
     }
 
     @Override
     public IHillClimbSolution randomSolution() {
-        return new OneVarSolution(this.minDomain + this.random.nextDouble() * (this.maxDomain - this.minDomain), stepSize);
+        double randomValue = this.minDomain + this.stepSize * this.random.nextInt(numberOfStepsInSearchRange+1);
+        return new OneVarSolution(randomValue, minDomain, maxDomain, stepSize);
     }
 }
 ```
@@ -139,6 +143,11 @@ public class MinimizeOneVar implements IHillClimbProblem {
 
     @Override
     public boolean isPeakOrPlateau(IHillClimbSolution currentSolution, IHillClimbSolution newSolution) {
+        return false;
+    }
+
+    @Override
+    public boolean currentBetterThanBest(IHillClimbSolution current, IHillClimbSolution best) {
         return false;
     }
 
@@ -187,6 +196,17 @@ public boolean isPeakOrPlateau(IHillClimbSolution currentSolution, IHillClimbSol
     return newSolution.getScore() >= currentSolution.getScore();
 }
 ```
+
+We need a method that compares two solutions and determines if the first is greater than the second. Since we are minimizing the first param is better than the second if it has a smaller score.
+
+```java
+@Override
+public boolean currentBetterThanBest(IHillClimbSolution current, IHillClimbSolution best) {
+    return current.getScore() < best.getScore();
+}
+```
+
+
 
 Finally, we need to be able to score a solution. Score for this problem is just the value of the function after plugging in a solution's x value. We just use the lambda to get the value.
 

@@ -7,7 +7,7 @@ For this example we will use the problem of optimizing a function. To make this 
 
 ## Step 1 - Create A Representation Of A Solution
 
-For this problem a solution is just a random x value, since we are searching for a x value that optimizes the function. To create a representation of the solution we create a class that implements IHillClimbSolution.
+For this problem a solution is just a random x value, since we are searching for a single x value that minimizes the function. To create a representation of the solution we create a class that implements IHillClimbSolution.
 
 Here is the boilerplate(implemented the get and set because it's basic as well as toString()):
 ```java
@@ -44,7 +44,7 @@ public class OneVarSolution implements IHillClimbSolution {
 ```
 ## Step 1.1 - Create Method To Generate Next Possible Solutions
 
-Since a solution only contains a single x value there is only two ways to move, increase the x value or decrease the x value. We are going to represent our x value as a double, the big question is how much should we increase or decrease the x value. To make the class more flexible, we will allow the user to specify this amount and call it the step size. This value of step size will be supplied to the constructor. We will also factor in we want to only search in a limited range. .
+Since a solution only contains a single x value there is only two ways to move, increase the x value or decrease the x value. We are going to represent our x value as a double; the big question is how much should we increase or decrease the x value. To make the class more flexible, we will allow the user to specify this amount. We will refer to this amount at the step size. The value of step size will be supplied to the constructor. Also we will account for wanting to only search in a limited range of values. The search range will be defined by a minDomain and a maxDomain.
 
 Here is the constructor:
 ```java
@@ -63,7 +63,7 @@ public OneVarSolution(double xValue, double minDomain, double maxDomain, double 
 
 ```
 
-Now we will implement the generateNextSolutions() method. We are going to just generate a new OneVarSolution for each direction, so create one for xValue-stepSize and one for xValue+stepSize. Also if a solution is generated that goes past the search range we will not add it to the list of new solutions
+Now we will implement the generateNextSolutions() method. We are going to generate a new OneVarSolution for each direction. So create one for xValue-stepSize and one for xValue+stepSize. Also if a solution is generated that goes past the search range we will not add it to the list of new solutions
 
 ```java
 public List<IHillClimbSolution> generateNextSolutions() {
@@ -81,9 +81,9 @@ public List<IHillClimbSolution> generateNextSolutions() {
 }
 ```
 
-## 2 - Create A Class To Create Random Solutions
+## 2 - Create A Class That Creates Random Solutions
 
-Since our solution class is really simple, we just need to create a random number and use it to create a OneVarSolution. To make the generator consistent with the search range and step size, we will generate numbers that are in units of the step size.
+Since our solution class is really simple, we just need to create a random number and use it to create a OneVarSolution. To make the generator consistent with the search range and step size, we will generate numbers that are in units of the step size and fit within the search range. This class must implement IHillClimbSolnGenerator.
 
 Here is the entire class:
 ```java
@@ -114,7 +114,7 @@ public class OneVarSolnGenerator implements IHillClimbSolnGenerator {
 
 ## Step 3 - Create A Class That Represents The Problem
 
-Since this framework is developed using Java 1.8, we can make the problem flexible and easy to use by by representing the function being optimized with a lambda. To do this we first must be a functional interface for the desired lambda.
+Since this framework is developed using Java 1.8 we can make the problem class flexible and easy to use by representing the function being optimized with a lambda. To do this we first must create a functional interface to represent the desired lambda(takes in a single double and returns a double).
 
 Here is the entire interface:
 ```java
@@ -159,7 +159,7 @@ public class MinimizeOneVar implements IHillClimbProblem {
 }
 ```
 
-Next we will create the constructor. The only other piece of information this class will need is the function being optimized so we will introduce it in the constructor.
+Next we will create the constructor. The only other piece of information this class will need is the function being optimized so we will supply it to the constructor.
 
 ```java
 private IHillClimbSolution initialGuess;
@@ -188,7 +188,7 @@ public IHillClimbSolution getBestSolution(List<IHillClimbSolution> possibleSolns
 }
 ```
 
-Next, we must be able to determine if we have found a peak/valley or a plateau in order to terminate the hill climb or trigger a random restart. Since we are minimizing, we have reach a valley or plateau if the current solution is less than or equal to the best new solution.
+Next, we must be able to determine if we have found a peak/valley or a plateau in order to terminate the hill climb or trigger a random restart. Since we are minimizing, we have found a valley or plateau if the current solution is less than or equal to the best new solution.
 
 ```java
 @Override

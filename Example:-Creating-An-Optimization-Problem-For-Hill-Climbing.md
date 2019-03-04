@@ -7,7 +7,7 @@ For this example we will use the problem of optimizing a function. To make this 
 
 ## Step 1 - Create A Representation Of A Solution
 
-For this problem a solution is just a random x value, since we are searching for a single x value that minimizes the function. To create a representation of the solution we create a class that implements IHillClimbSolution.
+For this problem a solution is just a random x value since we are searching for a single x value that minimizes the function. To create a representation of the solution we create a class that implements IHillClimbSolution.
 
 Here is the boilerplate(implemented the get and set because it's basic as well as toString()):
 ```java
@@ -44,7 +44,7 @@ public class OneVarSolution implements IHillClimbSolution {
 ```
 ## Step 1.1 - Create Method To Generate Next Possible Solutions
 
-Since a solution only contains a single x value there is only two ways to move, increase the x value or decrease the x value. We are going to represent our x value as a double; the big question is how much should we increase or decrease the x value. To make the class more flexible, we will allow the user to specify this amount. We will refer to this amount at the step size. The value of step size will be supplied to the constructor. Also we will account for wanting to only search in a limited range of values. The search range will be defined by a minDomain and a maxDomain.
+Since a solution only contains a single x value there is only two ways to move, increase the x value or decrease the x value. We are going to represent our x value as a double; the big question is how much should we increase or decrease the x value. To make the class more flexible, we will allow the user to specify this amount. We will refer to this amount as the step size. The value of step size will be supplied to the constructor. Also we will account for only searching in a limited range of values. The search range will be defined by two doubles a minDomain and a maxDomain.
 
 Here is the constructor:
 ```java
@@ -52,7 +52,6 @@ private double xValue;
 private double stepSize;
 private double minDomain;
 private double maxDomain;
-
 
 public OneVarSolution(double xValue, double minDomain, double maxDomain, double stepSize) {
     this.xValue = xValue;
@@ -109,6 +108,7 @@ public class OneVarSolnGenerator implements IHillClimbSolnGenerator {
         double randomValue = this.minDomain + this.stepSize * this.random.nextInt(numberOfStepsInSearchRange+1);
         return new OneVarSolution(randomValue, minDomain, maxDomain, stepSize);
     }
+
 }
 ```
 
@@ -123,7 +123,7 @@ public interface IOneVariableFunction {
 }
 ```
 
-Now we create the class that represents the problem. This class will implement IHillClimbProblem
+Now we create the class that represents the problem. This class will implement IHillClimbProblem.
 
 Here is the boilerplate:
 ```java
@@ -183,7 +183,7 @@ public IHillClimbSolution getBestSolution(List<IHillClimbSolution> possibleSolns
 }
 ```
 
-Next, we must be able to determine if we have found a peak/valley or a plateau in order to terminate the hill climb or trigger a random restart. Since we are minimizing, we have found a valley or plateau if the current solution is less than or equal to the best new solution.
+Next, we must be able to determine if we have found a peak/valley or a plateau in order to terminate the hill climb or trigger a random restart. Since we are minimizing a valley or plateau occurs if the current solution is less than or equal to the best new solution.
 
 ```java
 @Override

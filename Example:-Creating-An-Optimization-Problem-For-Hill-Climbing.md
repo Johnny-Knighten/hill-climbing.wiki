@@ -7,14 +7,18 @@ For this example we will use the problem of optimizing a function. To make this 
 
 ## Step 1 - Create A Representation Of A Solution
 
-For this problem a solution is just a random x value since we are searching for a single x value that minimizes the function. To create a representation of the solution we create a class that implements IHillClimbSolution.
+For this problem a solution is just a random x value since we are searching for a single x value that minimizes the function. To create a representation of the solution we create a class that implements IHillClimbSolution, but will will add a method to get the x value stored.
 
-Here is the boilerplate(implemented the get and set because it's basic as well as toString()):
+Here is the entire class:
 ```java
 public class OneVarSolution implements IHillClimbSolution {
 
     private double score;
     private double xValue;
+
+    public OneVarSolution(double xValue) {
+        this.xValue = xValue;
+    }
 
     public void getXValue() {
         return this.xValue;
@@ -29,11 +33,6 @@ public class OneVarSolution implements IHillClimbSolution {
     public void setScore(double score) {
         this.score = score;
     }
-
-    @Override
-    public List<IHillClimbSolution> generateNextSolutions() {
-        return null;
-    }
     
     @Override
     public String toString() {
@@ -42,77 +41,8 @@ public class OneVarSolution implements IHillClimbSolution {
 
 }
 ```
-## Step 1.1 - Create Method To Generate Next Possible Solutions
 
-Since a solution only contains a single x value there is only two ways to move, increase the x value or decrease the x value. We are going to represent our x value as a double; the big question is how much should we increase or decrease the x value. To make the class more flexible, we will allow the user to specify this amount. We will refer to this amount as the step size. The value of step size will be supplied to the constructor. Also we will account for only searching in a limited range of values. The search range will be defined by two doubles a minDomain and a maxDomain.
-
-Here is the constructor:
-```java
-private double xValue;
-private double stepSize;
-private double minDomain;
-private double maxDomain;
-
-public OneVarSolution(double xValue, double minDomain, double maxDomain, double stepSize) {
-    this.xValue = xValue;
-    this.stepSize = stepSize;
-    this.minDomain = minDomain;
-    this.maxDomain = maxDomain;
-}
-
-```
-
-Now we will implement the generateNextSolutions() method. We are going to generate a new OneVarSolution for each direction. So create one for xValue-stepSize and one for xValue+stepSize. Also if a solution is generated that goes past the search range we will not add it to the list of new solutions
-
-```java
-public List<IHillClimbSolution> generateNextSolutions() {
-    List<IHillClimbSolution> list = new ArrayList<>();
-
-    double largerValue = this.xValue + this.stepSize;
-    if(largerValue <= this.maxDomain)
-        list.add(new OneVarSolution(this.largerValue, this.minDomain, this.maxDomain, this.stepSize));
-
-    double smallerValue = this.xValue - this.stepSize;
-    if(smallerValue >= this.minDomain)
-        list.add(new OneVarSolution(this.smallerValue, this.minDomain, this.maxDomain, this.stepSize));
-
-    return list;
-}
-```
-
-## 2 - Create A Class That Creates Random Solutions
-
-Since our solution class is really simple, we just need to create a random number and use it to create a OneVarSolution. To make the generator consistent with the search range and step size, we will generate numbers that are in units of the step size and fit within the search range. This class must implement IHillClimbSolnGenerator.
-
-Here is the entire class:
-```java
-public class OneVarSolnGenerator implements IHillClimbSolnGenerator {
-
-    private double minDomain;
-    private double maxDomain;
-    private double stepSize;
-    private Random random;
-    private int numberOfStepsInSearchRange;
-
-    public OneVarSolnGenerator(double minDomain, double maxDomain, double stepSize, Random random) {
-        this.minDomain = minDomain;
-        this.maxDomain = maxDomain;
-        this.stepSize = stepSize;
-        this.random = random;
-
-        this.numberOfStepsInSearchRange = (int) Math.floor((maxDomain-minDomain)/stepSize);
-    }
-
-    @Override
-    public IHillClimbSolution randomSolution() {
-        double randomValue = this.minDomain + this.stepSize * this.random.nextInt(numberOfStepsInSearchRange+1);
-        return new OneVarSolution(randomValue, minDomain, maxDomain, stepSize);
-    }
-
-}
-```
-
-## Step 3 - Create A Class That Represents The Problem
+## Step 2 - Create A Class That Represents The Problem
 
 Since this framework is developed using Java 1.8 we can make the problem class flexible and easy to use by representing the function being optimized with a lambda. To do this we first must create a functional interface to represent the desired lambda(takes in a single double and returns a double).
 
@@ -156,18 +86,29 @@ public class MinimizeOneVar implements IHillClimbProblem {
         return 0.0;
     }
 
+    @Override
+    public List<IHillClimbSolution> generateNextSolutions(IHillClimbSolution solution) {
+        return null;
+    }
+
 }
 ```
 
-Next we will create the constructor. The only other piece of information this class will need is the function being optimized so we will supply it to the constructor.
+Now we will create the constructor. For starters we will need to store the function we are optimizing, so will supply it to the constructor. Next we need to focus on how we will create new solutions later on in the class because we will need to store some parameters for that task. Since a solution only contains a single x value there is only two ways to move, increase the x value or decrease the x value. We are going to represent our x value as a double; the big question is how much should we increase or decrease the x value. To make the class more flexible, we will allow the user to specify this amount. We will refer to this amount as the step size. The value of step size will be supplied to the constructor. Also we will account for only searching in a limited range of values. The search range will be defined by two doubles a minDomain and a maxDomain.
 
 ```java
 private IHillClimbSolution initialGuess;
 private IOneVariableFunction function;
+private double minDomain;
+private double maxDomain;
+private double stepSize;
 
-public MinimizeOneVar(IHillClimbSolution initialGuess, IOneVariableFunction function) {
+public MinimizeOneVar(IHillClimbSolution initialGuess, IOneVariableFunction function, double minDomain, double maxDomain, double stepSize) {
     this.initialGuess = initialGuess;
     this.function = function;
+    this.minDomain = minDomain;
+    this.maxDomain = maxDomain;
+    this.stepSize = stepSize;
 }
 ```
 
@@ -203,12 +144,64 @@ public boolean currentBetterThanBest(IHillClimbSolution current, IHillClimbSolut
 
 
 
-Finally, we need to be able to score a solution. Score for this problem is just the value of the function after plugging in a solution's x value. We just use the lambda to get the value.
+We need to be able to score a solution. Score for this problem is just the value of the function after plugging in a solution's x value. We just use the lambda to get the value.
 
 ```java
 @Override
 public double scoreSolution(IHillClimbSolution solution) {
     return this.function.getFuncValue(((OneVarSolution) solution).getXValue());
+}
+```
+
+Finally, we will implement the generateNextSolutions() method. We are going to generate a new OneVarSolution for each direction. So create one for xValue-stepSize and one for xValue+stepSize. Also if a solution is generated that goes past the search range we will not add it to the list of new solutions
+
+```java
+@Override
+public List<IHillClimbSolution> generateNextSolutions(IHillClimbSolution solution) {
+    OneVarSolution solutionAsOneVar = (OneVarSolution) solution;
+    List<IHillClimbSolution> list = new ArrayList<>();
+
+    double largerValue = solutionAsOneVar.getXValue() + this.stepSize;
+    if(largerValue <= this.maxDomain)
+        list.add(new OneVarSolution(largerValue));
+
+    double smallerValue = solutionAsOneVar.getXValue() - this.stepSize;
+    if(smallerValue >= this.minDomain)
+        list.add(new OneVarSolution(smallerValue));
+
+    return list;
+}
+```
+
+## 3 - Create A Class That Creates Random Solutions
+
+Since our solution class is really simple, we just need to create a random number and use it to create a OneVarSolution. To make the generator consistent with the search range and step size, we will generate numbers that are in units of the step size and fit within the search range. This class must implement IHillClimbSolnGenerator.
+
+Here is the entire class:
+```java
+public class OneVarSolnGenerator implements IHillClimbSolnGenerator {
+
+    private double minDomain;
+    private double maxDomain;
+    private double stepSize;
+    private Random random;
+    private int numberOfStepsInSearchRange;
+
+    public OneVarSolnGenerator(double minDomain, double maxDomain, double stepSize, Random random) {
+        this.minDomain = minDomain;
+        this.maxDomain = maxDomain;
+        this.stepSize = stepSize;
+        this.random = random;
+
+        this.numberOfStepsInSearchRange = (int) Math.floor((maxDomain-minDomain)/stepSize);
+    }
+
+    @Override
+    public IHillClimbSolution randomSolution() {
+        double randomValue = this.minDomain + this.stepSize * this.random.nextInt(numberOfStepsInSearchRange+1);
+        return new OneVarSolution(randomValue, minDomain, maxDomain, stepSize);
+    }
+
 }
 ```
 

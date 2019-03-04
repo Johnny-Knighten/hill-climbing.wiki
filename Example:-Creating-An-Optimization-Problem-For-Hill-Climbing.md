@@ -72,12 +72,12 @@ public class MinimizeOneVar implements IHillClimbProblem {
     }
 
     @Override
-    public boolean isPeakOrPlateau(IHillClimbSolution currentSolution, IHillClimbSolution newSolution) {
+    public boolean atPeakOrPlateau(IHillClimbSolution currentSolution, IHillClimbSolution newSolution) {
         return false;
     }
 
     @Override
-    public boolean currentBetterThanBest(IHillClimbSolution current, IHillClimbSolution best) {
+    public boolean firstSolutionBetterThanOther(IHillClimbSolution current, IHillClimbSolution best) {
         return false;
     }
 
@@ -128,7 +128,7 @@ Next, we must be able to determine if we have found a peak/valley or a plateau i
 
 ```java
 @Override
-public boolean isPeakOrPlateau(IHillClimbSolution currentSolution, IHillClimbSolution newSolution) {
+public boolean atPeakOrPlateau(IHillClimbSolution currentSolution, IHillClimbSolution newSolution) {
     return newSolution.getScore() >= currentSolution.getScore();
 }
 ```
@@ -137,7 +137,7 @@ We need a method that compares two solutions and determines if the first is grea
 
 ```java
 @Override
-public boolean currentBetterThanBest(IHillClimbSolution current, IHillClimbSolution best) {
+public boolean firstSolutionBetterThanOther(IHillClimbSolution current, IHillClimbSolution best) {
     return current.getScore() < best.getScore();
 }
 ```

@@ -173,18 +173,13 @@ public MinimizeOneVar(IHillClimbSolution initialGuess, IOneVariableFunction func
 
 To get the best solution out of the list we will find the one with the smallest score since we are minimizing.
 
-Here is the code of a linear scan to find the minimum:
+Here is the code using a stream:
 ```java
 @Override
 public IHillClimbSolution getBestSolution(List<IHillClimbSolution> possibleSolns) {
-    IHillClimbSolution min = possibleSolns.get(0);
-    for(int nextSoln=1; nextSoln < possibleSolns.size(); nextSoln++) {
-        if (min.getScore() > possibleSolns.get(nextSoln).getScore()) {
-            min = possibleSolns.get(nextSoln);
-        }
-    }
-
-    return min;
+    return possibleSolns.stream()
+               .min(Comparator.comparing(IHillClimbSolution::getScore))
+               .get();
 }
 ```
 

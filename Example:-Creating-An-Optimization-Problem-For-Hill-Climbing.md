@@ -48,6 +48,7 @@ Since this framework is developed using Java 1.8 we can make the problem class f
 
 Here is the entire interface:
 ```java
+@FunctionalInterface
 public interface IOneVariableFunction {
     double getFuncValue(double xValue);
 }

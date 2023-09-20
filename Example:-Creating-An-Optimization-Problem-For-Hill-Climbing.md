@@ -239,10 +239,10 @@ HillClimbRandRestart climber = new HillClimbRandRestart(problem, params, generat
 IHillClimbSolution optimal = climber.optimize();
 ```
 
-## Gists Of These Files
+## Gists Of These Files (Links Now Dead After Account Migration)
 
 Here are links to gists of the files created in this write up:
-* [MinimizeOneVar.java](https://gist.github.com/JKnighten/9bbe8b0ece89fffdbb5a0d46d341a0df)
+* [MinimizeOneVar.java](https://gist.github.com/Johnny-Knighten/9bbe8b0ece89fffdbb5a0d46d341a0df)
 * [IOneVariableFunction.java](https://gist.github.com/JKnighten/6a67da77aab5227b9c8b2ac919d79df1)
 * [OneVarSolution.java](https://gist.github.com/JKnighten/db0b347a0703fb9c5887ddc75d8e4997)
 * [OneVarSolnGenerator.java](https://gist.github.com/JKnighten/7a9e78a9c8b220edaf5c4a77645fe1cf)
